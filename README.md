@@ -150,4 +150,4 @@ Tags trigger the CI pipeline: the `test` job runs checks and tests on every push
 
 ## 📄 License
 
-Apache License 2.0 — see [LICENSE](LICENSE).
+Licensed under the GNU Affero General Public License v3.0 — see [LICENSE](LICENSE).
