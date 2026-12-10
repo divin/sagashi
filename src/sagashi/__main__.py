@@ -5,7 +5,11 @@ import os
 import uvicorn
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
+from starlette.routing import Mount
+from starlette.staticfiles import StaticFiles
 
+from sagashi.config import load_config
+from sagashi.frontend_routes import frontend_directory
 from sagashi.server import build_server
 
 
@@ -31,6 +35,19 @@ def main() -> None:
             )
         ],
     )
+
+    # Serve the built Zola frontend at / — appended last, so /mcp, /healthz
+    # and the API routes always win. Missing directory = MCP-only server.
+    frontend_dir = frontend_directory(load_config())
+    if frontend_dir is not None:
+        app.router.routes.append(
+            Mount(
+                "/",
+                app=StaticFiles(directory=frontend_dir, html=True),
+                name="frontend",
+            )
+        )
+
     uvicorn.run(app, host=host, port=port)
 
 

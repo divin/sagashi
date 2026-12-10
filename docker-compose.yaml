@@ -22,6 +22,18 @@ services:
       FETCH_MAX_CHARS: ${FETCH_MAX_CHARS:-40000}
       # Optional: Supadata API key for the fetch_youtube_transcript tool.
       SUPADATA_API_KEY: ${SUPADATA_API_KEY:-}
+      # Optional: llama-server /v1/rerank endpoint for cross-encoder reranking
+      # of web results (used by both the MCP tool and the browser frontend).
+      RERANKER_URL: ${RERANKER_URL:-}
+      RERANKER_TOKEN: ${RERANKER_TOKEN:-}
+      # Browser frontend tuning (see example.env for details).
+      FRONTEND_RESULT_PAGES: ${FRONTEND_RESULT_PAGES:-5}
+      FRONTEND_DEFAULT_LANGUAGE: ${FRONTEND_DEFAULT_LANGUAGE:-}
+      FRONTEND_DEFAULT_COUNTRY: ${FRONTEND_DEFAULT_COUNTRY:-}
+      FRONTEND_SAFE_SEARCH: ${FRONTEND_SAFE_SEARCH:-0}
+      # Uruky per-search filter overrides (see example.env).
+      URUKY_AI_SLOP_FILTER: ${URUKY_AI_SLOP_FILTER:-label}
+      URUKY_MALICIOUS_FILTER: ${URUKY_MALICIOUS_FILTER:-highlight}
       TZ: Europe/Berlin
     ports:
       - "${SAGASHI_PORT:-9092}:3000"

@@ -17,47 +17,12 @@ thanks to Python's stable sort.
 
 from __future__ import annotations
 
-import re
 from collections.abc import Callable, Sequence
 
+from sagashi.domain_boost import domain_matches
 from sagashi.reranker_client import RerankerClient, RerankerClientError
-
-_TOKEN_RE = re.compile(r"[a-z0-9]+")
-
-# Contiguous CJK runs: hiragana, katakana (incl. halfwidth), CJK ideographs
-# (incl. Extension A and compatibility). Matched as substring terms because
-# CJK text is not whitespace-segmented.
-_CJK_RE = re.compile(
-    r"[\u3040-\u30ff\u31f0-\u31ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff66-\uff9f]+"
-)
-
-# Common Japanese particles and punctuation, stripped from run edges so
-# e.g. "日本の" still matches documents containing only "日本".
-_CJK_PARTICLES = "のはをにでとがもへやかね・、。"
-
-
-def _tokenize(text: str) -> set[str]:
-    """Lowercase, split on non-alphanumerics, drop single characters.
-
-    Applies light plural stemming (strip trailing "s"). Both query and
-    document tokens pass through the same normalization, so matching is
-    symmetric (e.g. "keyboards" matches the query "keyboard").
-    """
-    tokens = {t for t in _TOKEN_RE.findall(text.lower()) if len(t) > 1}
-    return {t[:-1] if len(t) > 3 and t.endswith("s") else t for t in tokens}
-
-
-def _cjk_terms(text: str) -> list[str]:
-    """Extract CJK substring terms from text.
-
-    Contiguous CJK runs with edge particles stripped; empty runs dropped.
-    """
-    terms = []
-    for run in _CJK_RE.findall(text):
-        stripped = run.strip(_CJK_PARTICLES)
-        if stripped:
-            terms.append(stripped)
-    return terms
+from sagashi.text_tokens import cjk_terms as _cjk_terms
+from sagashi.text_tokens import tokenize as _tokenize
 
 
 def lexical_score(query: str, title: str, body: str) -> float:
@@ -100,6 +65,23 @@ def rerank[T](
     )
 
 
+def _order_with_domain_boost[T](
+    query: str,
+    results: Sequence[T],
+    scores: Sequence[float],
+    url_of: Callable[[T], str],
+) -> list[T]:
+    """Order results with the deterministic domain boost layered on top.
+
+    Primary key: domain match (a query token equal to a domain label) before
+    non-match. Secondary key: reranker/lexical score descending. Ties keep
+    provider order via the stable sort.
+    """
+    boosted = [domain_matches(query, url_of(r)) for r in results]
+    order = sorted(range(len(results)), key=lambda i: (not boosted[i], -scores[i]))
+    return [results[i] for i in order]
+
+
 async def rerank_results[T](
     query: str,
     results: Sequence[T],
@@ -108,6 +90,7 @@ async def rerank_results[T](
     *,
     reranker_url: str | None,
     reranker_token: str | None = None,
+    url_of: Callable[[T], str] | None = None,
 ) -> list[T]:
     """Return results ranked against the query, endpoint rerank when available.
 
@@ -116,20 +99,28 @@ async def rerank_results[T](
     relevance score descending (ties keep provider order via stable sort).
     Without it, falls back to :func:`rerank` (lexical scoring).
 
+    With ``url_of`` also provided, the deterministic domain boost is layered
+    on top in both strategies: results whose domain matches a query token
+    are pulled above all non-matching results (see :mod:`sagashi.domain_boost`).
+
     Raises:
         RerankerClientError: On transport failure or a malformed/incomplete
             rerank response (propagated — a reranker outage is never silently
             swallowed into a degraded ranking).
     """
     if reranker_url is None:
-        return rerank(query, results, title_of, body_of)
+        scores = [lexical_score(query, title_of(r), body_of(r)) for r in results]
+    else:
+        documents = [f"{title_of(r)}\n\n{body_of(r)}" for r in results]
+        client = RerankerClient(reranker_url, reranker_token)
+        scored = await client.rerank(query, documents)
+        score_map = {result.index: result.score for result in scored}
+        scores = [score_map[i] for i in range(len(results))]
 
-    documents = [f"{title_of(r)}\n\n{body_of(r)}" for r in results]
-    client = RerankerClient(reranker_url, reranker_token)
-    scored = await client.rerank(query, documents)
-    scores = {result.index: result.score for result in scored}
-    order = sorted(range(len(results)), key=lambda i: -scores[i])
-    return [results[i] for i in order]
+    if url_of is None:
+        order = sorted(range(len(results)), key=lambda i: -scores[i])
+        return [results[i] for i in order]
+    return _order_with_domain_boost(query, results, scores, url_of)
 
 
 __all__ = ["RerankerClientError", "lexical_score", "rerank", "rerank_results"]

@@ -1,6 +1,6 @@
 # Sagashi 🔍
 
-**Sagashi is a privacy-focused, self-hostable MCP (Model Context Protocol) server for web search, Reddit search, and page fetching.** It gives MCP-compatible agents (llama.cpp, Claude, Cursor, and others) six tools: web search via the [Uruky](https://uruky.com) API, Reddit search via the official Reddit API, subreddit listing, thread batch fetching, clean Markdown page fetching via [Crawl4AI](https://github.com/unclecode/crawl4ai), and YouTube transcript fetching via [Supadata](https://supadata.ai). Everything runs on your own host with your own API credentials; no queries or results are stored. The name comes from *sagashi* (捜し, “search”).
+**Sagashi is a privacy-focused, self-hostable MCP (Model Context Protocol) server for web search, Reddit search, and page fetching — plus a browser search frontend.** It gives MCP-compatible agents (llama.cpp, Claude, Cursor, and others) six tools: web search via the [Uruky](https://uruky.com) API, Reddit search via the official Reddit API, subreddit listing, thread batch fetching, clean Markdown page fetching via [Crawl4AI](https://github.com/unclecode/crawl4ai), and YouTube transcript fetching via [Supadata](https://supadata.ai). The same server also serves a built-in browser frontend with reranked web and image search. Everything runs on your own host with your own API credentials; no queries or results are stored. The name comes from *sagashi* (捜し, “search”).
 
 AI tools were used during development.
 
@@ -9,6 +9,7 @@ AI tools were used during development.
 ```mermaid
 flowchart LR
     A[MCP client] -->|Streamable HTTP| B[Sagashi MCP server]
+    F[Browser frontend] -->|/api/search · /api/image-search| B
     B -->|web_search| C[Uruky API]
     B -->|search_reddit| D[Reddit official API]
     B -->|list_subreddit_posts| D
@@ -18,6 +19,19 @@ flowchart LR
 ```
 
 A single long-lived process serves six tools over Streamable HTTP. Search results are reranked before they reach the agent: when `RERANKER_URL` is set, a llama-server `/v1/rerank` cross-encoder scores each result's title and body against the query; otherwise a built-in lexical term-overlap scorer is used as fallback. Reddit URLs are routed deterministically: `reddit.com` and `redd.it` links are both served through the official API (thread title, selftext, and top comments) — the crawler never touches Reddit (ToS compliance).
+
+### Browser Frontend
+
+The repo ships a [Zola](https://www.getzola.org/)-built frontend (styled with the [kohaku](https://github.com/divin/kohaku) design system) that the server serves at `/` when `frontend/public` exists — `just run` builds it automatically. It offers:
+
+- **Web and image search tabs**, backed by the server's own `/api/search` and `/api/image-search` JSON routes — the browser never talks to Uruky directly, so your incognito token stays server-side
+- **Reranking with domain affinity**: results go through the same rerank pipeline as MCP clients, with URLs included in the cross-encoder context plus a deterministic boost when a query token matches a result's domain (searching `tagesschau` puts `tagesschau.de` on top)
+- **Filter chips** for language, country, and safe search, mapped to Uruky's `l`/`c`/`s` parameters; language and country persist in your browser's `localStorage`, never on the server
+- **"Try in" links** to run the same query on Uruky, Google, and DuckDuckGo
+- **Address-bar integration**: add Sagashi as your browser's default search engine via `/opensearch.xml`, or point a manual entry at `http://<host>:<port>/search?q=%s`
+- **Themeable UI** (paper / dusk / coal) via the shared kohaku theme switcher
+
+The web tab fetches `FRONTEND_RESULT_PAGES` pages of Uruky results (default 5, i.e. ~50 results reranked together) and shows the top of the merged, reranked list.
 
 ### Reddit Tools
 
@@ -113,6 +127,12 @@ For clients that can run shell commands but lack native MCP support, the [`fastm
 | `FETCH_MAX_CHARS` | No | Truncation ceiling for page content (default: 40000) |
 | `HOST` / `PORT` | No | Bind address (default `127.0.0.1:8000`; Docker sets `0.0.0.0:3000`) |
 | `CORS_ORIGINS` | No | Comma-separated browser origins allowed to call the server (default: all) |
+| `SUPADATA_API_KEY` | No | Supadata key for the YouTube transcript tool |
+| `RERANKER_URL` / `RERANKER_TOKEN` | No | llama-server `/v1/rerank` endpoint (and optional bearer token) for cross-encoder reranking of web results; unset falls back to the lexical scorer |
+| `URUKY_AI_SLOP_FILTER` / `URUKY_MALICIOUS_FILTER` | No | Per-search Uruky filter overrides sent with every request. AI slop (`sr`) accepts `label` / `show` / `remove` (default `label`); malicious domains (`mr`) accepts `highlight` / `show` / `remove` (default `highlight`) — labelling and highlighting are distinct in Uruky. Explicit so results don't depend on account defaults |
+| `FRONTEND_DIR` | No | Directory of the built Zola frontend; unset serves `frontend/public` from the repo when present (Docker sets `/app/frontend/public`) |
+| `FRONTEND_RESULT_PAGES` | No | Uruky result pages fetched per web-tab search, 1–5 (default 5; each page is 10 results, all reranked together) |
+| `FRONTEND_DEFAULT_LANGUAGE` / `FRONTEND_DEFAULT_COUNTRY` / `FRONTEND_SAFE_SEARCH` | No | Defaults for the frontend filter chips (ISO 639-1 language, ISO 3166-1 country, `1`/`0` safe search) |
 
 Missing required variables abort startup with a clear error; `.env` files are loaded automatically.
 
@@ -135,6 +155,8 @@ just test  # Test suite
 just smoke # Live smoke test against a running server
 ```
 
+The browser frontend lives in `frontend/` ([Zola](https://www.getzola.org/) + Sass): `just frontend` builds it into `frontend/public` (a prerequisite of `just run`), and `just frontend-serve` starts Zola's live-reload dev server on port 1111.
+
 Unit tests mock all network access; the smoke test exercises real endpoints.
 
 ## 📦 Releases
@@ -147,6 +169,8 @@ Tags trigger the CI pipeline: the `test` job runs checks and tests on every push
 - [Crawl4AI](https://github.com/unclecode/crawl4ai) for web crawling
 - [asyncpraw](https://github.com/praw-dev/asyncpraw) for Reddit API access
 - [Uruky](https://uruky.com) for web search
+- [Zola](https://www.getzola.org/) for the frontend build
+- [Kohaku](https://github.com/divin/kohaku) for the design system
 
 ## 📄 License
 

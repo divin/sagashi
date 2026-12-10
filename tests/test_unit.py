@@ -443,7 +443,7 @@ class TestUrukyProvider:
     async def test_success(self, httpx_mock: HTTPXMock) -> None:
         """Test successful search."""
         httpx_mock.add_response(
-            url="https://uruky.com/search?q=test+query&f=json&i=test-token",
+            url="https://uruky.com/search?q=test+query&f=json&i=test-token&mr=highlight&sr=label",
             json={
                 "results": [
                     {
@@ -469,7 +469,7 @@ class TestUrukyProvider:
     async def test_auth_failure(self, httpx_mock: HTTPXMock) -> None:
         """Test that auth failure raises an error."""
         httpx_mock.add_response(
-            url="https://uruky.com/search?q=test+query&f=json&i=invalid-token",
+            url="https://uruky.com/search?q=test+query&f=json&i=invalid-token&mr=highlight&sr=label",
             status_code=401,
             text="Unauthorized",
         )
@@ -482,7 +482,7 @@ class TestUrukyProvider:
     async def test_malformed_json(self, httpx_mock: HTTPXMock) -> None:
         """Test that malformed JSON is handled gracefully."""
         httpx_mock.add_response(
-            url="https://uruky.com/search?q=test+query&f=json&i=test-token",
+            url="https://uruky.com/search?q=test+query&f=json&i=test-token&mr=highlight&sr=label",
             text="not valid json",
             headers={"Content-Type": "application/json"},
         )
@@ -497,7 +497,7 @@ class TestUrukyProvider:
     async def test_no_results(self, httpx_mock: HTTPXMock) -> None:
         """Test search with no results."""
         httpx_mock.add_response(
-            url="https://uruky.com/search?q=test+query&f=json&i=test-token",
+            url="https://uruky.com/search?q=test+query&f=json&i=test-token&mr=highlight&sr=label",
             json={"results": []},
         )
 
@@ -510,7 +510,7 @@ class TestUrukyProvider:
     async def test_recency_and_language_params(self, httpx_mock: HTTPXMock) -> None:
         """Recency maps to Uruky's single-letter `w` codes; language is uppercased."""
         httpx_mock.add_response(
-            url="https://uruky.com/search?q=test&f=json&i=test-token&w=m&l=JA",
+            url="https://uruky.com/search?q=test&f=json&i=test-token&w=m&l=JA&mr=highlight&sr=label",
             json={"results": []},
         )
 

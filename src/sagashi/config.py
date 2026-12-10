@@ -18,6 +18,14 @@ class ConfigError(Exception):
     """Configuration error with a user-friendly message."""
 
 
+# Uruky per-search filter overrides: how Uruky treats AI-slop (`sr`) and
+# malicious-domain (`mr`) results. The value sets differ per parameter —
+# "label" (labelling) vs "highlight" (highlighting) are technically
+# distinct, and `mr` has no "label", `sr` no "highlight".
+_SLOP_MODES = ("label", "show", "remove")
+_MALICIOUS_MODES = ("highlight", "show", "remove")
+
+
 @dataclass
 class Config:
     """Server configuration loaded from environment."""
@@ -32,11 +40,30 @@ class Config:
     reranker_url: str | None
     reranker_token: str | None
     supadata_api_key: str | None
+    # Browser frontend settings (all optional with sensible defaults).
+    frontend_dir: str | None
+    frontend_pages: int
+    frontend_default_language: str | None
+    frontend_default_country: str | None
+    frontend_default_safe_search: bool
+    # Explicit Uruky sr/mr filter modes — sent on every search so results
+    # don't depend on account defaults (the API's implicit default removed
+    # AI-slop results that the web UI only highlights).
+    uruky_slop_filter: str
+    uruky_malicious_filter: str
 
     def validate(self) -> None:
         """Require Uruky and Reddit credentials (fail-fast)."""
         if not self.uruky_token:
             raise ConfigError("URUKY_TOKEN is required")
+        if self.uruky_slop_filter not in _SLOP_MODES:
+            raise ConfigError(
+                "URUKY_AI_SLOP_FILTER must be one of: " + ", ".join(_SLOP_MODES)
+            )
+        if self.uruky_malicious_filter not in _MALICIOUS_MODES:
+            raise ConfigError(
+                "URUKY_MALICIOUS_FILTER must be one of: " + ", ".join(_MALICIOUS_MODES)
+            )
         missing = [
             name
             for name, value in (
@@ -71,4 +98,11 @@ def load_config() -> Config:
         reranker_url=_get_env_var("RERANKER_URL"),
         reranker_token=_get_env_var("RERANKER_TOKEN"),
         supadata_api_key=_get_env_var("SUPADATA_API_KEY"),
+        frontend_dir=_get_env_var("FRONTEND_DIR"),
+        frontend_pages=max(1, min(5, int(os.getenv("FRONTEND_RESULT_PAGES", "5")))),
+        frontend_default_language=_get_env_var("FRONTEND_DEFAULT_LANGUAGE"),
+        frontend_default_country=_get_env_var("FRONTEND_DEFAULT_COUNTRY"),
+        frontend_default_safe_search=os.getenv("FRONTEND_SAFE_SEARCH", "0") == "1",
+        uruky_slop_filter=os.getenv("URUKY_AI_SLOP_FILTER", "label"),
+        uruky_malicious_filter=os.getenv("URUKY_MALICIOUS_FILTER", "highlight"),
     )

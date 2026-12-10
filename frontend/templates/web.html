@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ section.title }} · Sagashi{% endblock title %}
+{% block kind %}web{% endblock kind %}
+{% block content %}
+{{ <search_bar active_kind="web" /> }}
+{{ <tabs active_kind="web" /> }}
+{{ <chips /> }}
+{{ <meta_row /> }}
+<section id="results" aria-live="polite"></section>
+{% endblock content %}

@@ -1,0 +1,64 @@
+{% component search_bar(active_kind) %}
+<form class="search-form" action="/{{ active_kind }}/" method="get">
+  <input class="input search-input" type="search" name="q"
+         id="search-input" value="" autocomplete="off">
+  <button class="button button--primary" type="submit">Search</button>
+</form>
+{% endcomponent search_bar %}
+
+{% component tabs(active_kind) %}
+<nav class="tabs" aria-label="Result kind">
+  <a class="tab {% if active_kind == "web" %}tab--active{% endif %}"
+     data-tab="web" href="/web/">Web</a>
+  <span class="tabs-separator" aria-hidden="true">//</span>
+  <a class="tab {% if active_kind == "images" %}tab--active{% endif %}"
+     data-tab="images" href="/images/">Images</a>
+</nav>
+{% endcomponent tabs %}
+
+{% component chips() %}
+<div class="chips">
+  <label class="chip">
+    <span class="chip-label">Language</span>
+    <select class="select chip-control" id="chip-language">
+      <option value="">Any</option>
+      <option value="EN">EN</option>
+      <option value="DE">DE</option>
+      <option value="JA">JA</option>
+      <option value="FR">FR</option>
+      <option value="ES">ES</option>
+    </select>
+  </label>
+  <label class="chip">
+    <span class="chip-label">Country</span>
+    <select class="select chip-control" id="chip-country">
+      <option value="">Any</option>
+      <option value="US">US</option>
+      <option value="DE">DE</option>
+      <option value="AT">AT</option>
+      <option value="CH">CH</option>
+      <option value="JP">JP</option>
+      <option value="GB">GB</option>
+      <option value="FR">FR</option>
+    </select>
+  </label>
+  <label class="chip">
+    <span class="chip-label">Safe search</span>
+    <input type="checkbox" id="chip-safe">
+  </label>
+</div>
+{% endcomponent chips %}
+
+{% component meta_row() %}
+<section class="meta-row" id="meta-row" hidden>
+  <span class="muted" id="meta-stats"></span>
+  <span class="try-in">
+    <span class="muted">Try in:</span>
+    <a data-try="uruky" target="_blank" rel="noopener">Uruky</a>
+    <span class="muted" aria-hidden="true">//</span>
+    <a data-try="google" target="_blank" rel="noopener">Google</a>
+    <span class="muted" aria-hidden="true">//</span>
+    <a data-try="ddg" target="_blank" rel="noopener">DuckDuckGo</a>
+  </span>
+</section>
+{% endcomponent meta_row %}

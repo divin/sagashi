@@ -1,0 +1,11 @@
+# Zola config for the Sagashi search frontend.
+#
+# The built output (frontend/public) is served by the Sagashi backend at
+# "/" — see src/sagashi/frontend_routes.py and __main__.py. base_url only
+# matters for Zola's own link generation; the templates use root-relative
+# paths so the build works on any LAN host.
+base_url = "http://localhost:9092/"
+title = "Sagashi"
+compile_sass = true
+generate_sitemap = false
+build_search_index = false

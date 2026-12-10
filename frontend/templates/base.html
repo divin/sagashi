@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sagashi — reranked self-hosted web and image search.">
+    <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+    <script>
+      // Pre-paint theme restore (kohaku pattern) — never flash the default.
+      try {
+        var stored = localStorage.getItem("kohaku-theme");
+        if (stored) document.documentElement.dataset.theme = stored;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/main.css">
+    <link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="Sagashi">
+    <script defer src="/theme-switch.js"></script>
+    <script type="module" src="/search.js"></script>
+  </head>
+  <body data-kind="{% block kind %}{% endblock kind %}">
+    <div class="page">
+      <a class="skip-link" href="#results">Skip to results</a>
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Sagashi home">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20"
+               fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <line x1="15.5" y1="15.5" x2="21" y2="21"/>
+          </svg>
+          <span class="brand-name">Sagashi</span>
+        </a>
+        <select class="select theme-select" data-set-theme aria-label="Theme">
+          <option value="paper">Paper</option>
+          <option value="dusk">Dusk</option>
+          <option value="coal">Coal</option>
+        </select>
+      </header>
+      <main>
+        {% block content %}{% endblock content %}
+      </main>
+      <footer class="site-footer">
+        <p class="muted">
+          Self-hosted search via Sagashi ·
+          <a href="/opensearch.xml">add as browser search engine</a>
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

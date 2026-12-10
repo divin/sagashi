@@ -15,3 +15,5 @@ wheels/
 # macOS
 .DS_Store
 cookies.txt
+PLAN.md
+frontend/public/

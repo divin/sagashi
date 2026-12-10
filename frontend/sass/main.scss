@@ -1,0 +1,273 @@
+// Sagashi search frontend styles on the kohaku design system.
+//
+// Kohaku supplies the three themes (paper / dusk / coal), the reset, base
+// skeleton and component patterns (.input, .button, .select, .card…); this
+// file only adds what is specific to a search UI. Default theme: dusk.
+
+@use "kohaku/sass/kohaku";
+
+// --- Header: brand left, theme dropdown right -----------------------------
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--accent);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--accent-hover);
+    }
+
+    &:visited {
+        color: var(--accent);
+    }
+}
+
+.brand-mark {
+    flex: none;
+}
+
+.theme-select {
+    width: auto;
+    appearance: none;
+    padding: var(--space-1) var(--space-5) var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--muted);
+
+    // Custom chevron, drawn with currentColor so it follows the theme.
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a29890' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+}
+
+// --- Selects without the wobbly native arrow ------------------------------
+
+select.chip-control {
+    appearance: none;
+    padding-right: var(--space-4);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a29890' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.4rem center;
+}
+
+// --- Search hero (landing) -----------------------------------------------
+
+.search-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding-block: 20vh var(--space-8);
+    text-align: center;
+}
+
+.search-hero-title {
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    margin: 0;
+}
+
+// --- Search bar (all pages) ----------------------------------------------
+
+.search-form {
+    display: flex;
+    gap: var(--space-2);
+    max-width: 40rem;
+    width: 100%;
+    margin-inline: auto;
+}
+
+.search-input {
+    flex: 1;
+}
+
+// --- Tabs (Web // Images) -------------------------------------------------
+
+.tabs {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-block: var(--space-4) 0;
+}
+
+.tab {
+    color: var(--muted);
+    text-decoration: none;
+    padding-block: var(--space-1);
+
+    &:hover {
+        color: var(--ink);
+    }
+}
+
+.tab--active {
+    color: var(--accent);
+    font-weight: 600;
+
+    &:hover {
+        color: var(--accent-hover);
+    }
+}
+
+.tabs-separator {
+    color: var(--muted);
+}
+
+// --- Filter chips ----------------------------------------------------------
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-block: var(--space-4) 0;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill, 999px);
+    padding: var(--space-1) var(--space-3);
+    background: var(--surface);
+}
+
+.chip-label {
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--muted);
+}
+
+.chip-control {
+    font-size: var(--text-sm, 0.875rem);
+    padding: var(--space-1) var(--space-2);
+    width: auto;
+}
+
+// --- Meta row (stats left, "Try in" right) ---------------------------------
+
+.meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-block: var(--space-5) 0;
+}
+
+.try-in {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+}
+
+// --- Web results ------------------------------------------------------------
+
+.result-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.result-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+
+    &:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+    &:visited {
+        color: var(--accent-active);
+    }
+}
+
+.result-url {
+    font-size: var(--text-sm, 0.875rem);
+    word-break: break-all;
+}
+
+.result-snippet {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.result-date {
+    font-size: var(--text-sm, 0.875rem);
+}
+
+// --- Image results grid ------------------------------------------------------
+
+.image-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+}
+
+.image-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 0.5rem);
+    overflow: hidden;
+    padding: var(--space-2);
+    text-decoration: none;
+
+    &:hover {
+        border-color: var(--accent);
+    }
+}
+
+.image-thumb {
+    width: 100%;
+    height: 9rem;
+    object-fit: cover;
+    border-radius: var(--radius-sm, 0.25rem);
+    background: var(--bg);
+}
+
+.image-caption {
+    font-size: var(--text-sm, 0.875rem);
+    color: var(--ink);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.image-credit {
+    font-size: var(--text-xs, 0.75rem);
+}
+
+// --- Empty state -------------------------------------------------------------
+
+#results > .muted:only-child {
+    margin-top: var(--space-5);
+}

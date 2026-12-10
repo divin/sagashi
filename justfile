@@ -25,8 +25,16 @@ check:
 test:
     uv run pytest tests -q
 
-# Start the server locally (uses .env)
-run:
+# Build the browser frontend (Zola) into frontend/public
+frontend:
+    cd frontend && zola build
+
+# Frontend dev loop: live-reload build server on http://localhost:1111
+frontend-serve:
+    cd frontend && zola serve
+
+# Start the server locally (uses .env); serves the built frontend at /
+run: frontend
     uv run sagashi
 
 # Live smoke test against a running server (start it first with `just run`)

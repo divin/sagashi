@@ -17,8 +17,9 @@ from starlette.responses import JSONResponse
 from sagashi.auth import StaticTokenVerifier
 from sagashi.config import Config, ConfigError, load_config
 from sagashi.fetcher import fetch_page
-from sagashi.providers import SearchProvider
+from sagashi.frontend_routes import register_frontend_routes
 from sagashi.providers.uruky import UrukyProvider
+from sagashi.providers.uruky_images import UrukyImageProvider
 from sagashi.rerank import RerankerClientError, rerank_results
 
 logger = logging.getLogger(__name__)
@@ -47,13 +48,22 @@ class CrawlerHolder:
             cls._instance = None
 
 
-def _load_provider(config: Config) -> SearchProvider:
-    """Create the appropriate search provider based on config."""
+def _load_provider(config: Config) -> UrukyProvider:
+    """Create the appropriate search provider based on config.
+
+    Only Uruky exists today ("one provider active at a time"); the return
+    type is concrete because the frontend routes build on Uruky's
+    page-level search with metadata.
+    """
     if config.search_provider != "uruky":
         raise ConfigError(f"Unknown search provider: {config.search_provider}")
     if config.uruky_token is None:
         raise ConfigError("URUKY_TOKEN is required")
-    return UrukyProvider(config.uruky_token)
+    return UrukyProvider(
+        config.uruky_token,
+        slop_filter=config.uruky_slop_filter,
+        malicious_filter=config.uruky_malicious_filter,
+    )
 
 
 _RECENCY_FILTERS = ("day", "week", "month", "year")
@@ -131,6 +141,20 @@ def build_server() -> FastMCP:
         return JSONResponse({"status": "healthy", "service": "sagashi"})
 
     provider = _load_provider(config)
+
+    # Frontend JSON routes: /api/search, /api/image-search, /api/image-proxy,
+    # /search (address-bar redirect), /opensearch.xml. The browser only ever
+    # talks to these; the Uruky token stays server-side.
+    register_frontend_routes(
+        mcp,
+        config,
+        search_provider=provider,
+        image_provider=UrukyImageProvider(
+            config.uruky_token or "",
+            slop_filter=config.uruky_slop_filter,
+            malicious_filter=config.uruky_malicious_filter,
+        ),
+    )
 
     @mcp.tool(
         name="web_search",
