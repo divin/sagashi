@@ -4,7 +4,7 @@
 # "/" — see src/sagashi/frontend_routes.py and __main__.py. base_url only
 # matters for Zola's own link generation; the templates use root-relative
 # paths so the build works on any LAN host.
-base_url = "http://localhost:9092/"
+base_url = "/"
 title = "Sagashi"
 description = "Sagashi — reranked self-hosted web and image search."
 compile_sass = true
