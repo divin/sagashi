@@ -6,6 +6,12 @@
 # paths so the build works on any LAN host.
 base_url = "http://localhost:9092/"
 title = "Sagashi"
+description = "Sagashi — reranked self-hosted web and image search."
 compile_sass = true
 generate_sitemap = false
 build_search_index = false
+theme = "kohaku"
+
+[extra]
+kohaku_default_theme = "dusk"
+kohaku_footer_text = "Self-hosted search via Sagashi — add it as a browser search engine from your address bar."

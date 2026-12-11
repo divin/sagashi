@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{{ section.title }} · Sagashi{% endblock title %}
-{% block kind %}images{% endblock kind %}
+{% block head_extra %}
+  <link rel="stylesheet" href="/main.css">
+  <link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="Sagashi">
+  <script type="module" src="/search.js"></script>
+{% endblock head_extra %}
 {% block content %}
 {{ <search_bar active_kind="images" /> }}
 {{ <tabs active_kind="images" /> }}
 {{ <chips /> }}
 {{ <meta_row /> }}
-<section id="results" aria-live="polite"></section>
+<section id="results" data-kind="images" aria-live="polite"></section>
 {% endblock content %}

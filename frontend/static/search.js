@@ -17,7 +17,9 @@
   const searchInput = document.getElementById("search-input");
   if (!resultsContainer) return; // landing page: nothing to do
 
-  const kind = document.body.dataset.kind || "web";
+  // The active kind is stamped on #results by the page template (the kohaku
+  // theme's base.html owns <body>, so it carries no data attribute).
+  const kind = resultsContainer.dataset.kind || document.body.dataset.kind || "web";
   const params = new URLSearchParams(window.location.search);
   const query = (params.get("q") || "").trim();
   if (searchInput) searchInput.value = query;
@@ -153,7 +155,7 @@
   function showError(message) {
     clearChildren(resultsContainer);
     resultsContainer.appendChild(
-      elementWithText("p", "alert alert--error", message)
+      elementWithText("p", "state state--error", message)
     );
   }
 

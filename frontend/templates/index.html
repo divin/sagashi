@@ -1,5 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Sagashi{% endblock title %}
+{% block head_extra %}
+  <link rel="stylesheet" href="/main.css">
+  <link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="Sagashi">
+  <script type="module" src="/search.js"></script>
+{% endblock head_extra %}
 {% block content %}
 <section class="search-hero">
   <h1 class="search-hero-title">Sagashi</h1>
