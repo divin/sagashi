@@ -14,5 +14,6 @@ theme = "kohaku"
 
 [extra]
 kohaku_default_theme = "dusk"
-kohaku_hide_brand = true
+kohaku_kanji = "探し"
+kohaku_tagline = "Reranked self-hosted web and image search."
 kohaku_footer_text = "Self-hosted search via Sagashi — add it as a browser search engine from your address bar."

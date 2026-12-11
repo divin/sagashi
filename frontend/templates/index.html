@@ -7,15 +7,10 @@
 {% endblock head_extra %}
 {% block content %}
 <section class="search-hero">
-  <h1 class="search-hero-title">Sagashi</h1>
   <form class="search-form" action="/web/" method="get">
     <input class="input search-input" type="search" name="q"
            placeholder="Search the web…" autofocus autocomplete="off">
     <button class="button button--primary" type="submit">Search</button>
   </form>
-  <p class="muted">
-    Reranked results on top of Uruky · tabs for
-    <a href="/web/">web</a> and <a href="/images/">image</a> search
-  </p>
 </section>
 {% endblock content %}
