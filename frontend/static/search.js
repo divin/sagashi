@@ -171,7 +171,7 @@
     if (meta.providers && meta.providers.length) {
       parts.push("Providers used: " + meta.providers.join(", "));
     }
-    metaStats.textContent = parts.join(". ");
+    metaStats.textContent = parts.join(" \u00b7 ");
     metaRow.hidden = parts.length === 0;
   }
 

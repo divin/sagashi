@@ -50,6 +50,12 @@ select.chip-control {
     flex: 1;
 }
 
+// Results pages: align the bar with the tabs/filters/results column
+// instead of floating centered above it (the landing hero keeps center).
+.search-form--start {
+    margin-inline: 0;
+}
+
 // --- Meta row (stats left, "Try in" right) ---------------------------------
 
 .meta-row {
