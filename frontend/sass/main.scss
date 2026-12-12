@@ -54,6 +54,14 @@ select.chip-control {
 // instead of floating centered above it (the landing hero keeps center).
 .search-form--start {
     margin-inline: 0;
+    // Breathing room between the bar and the tabs below it.
+    margin-block-end: var(--space-5);
+}
+
+// The filter chips sit between the tabs row and the meta row; without
+// their own margins the stack reads cramped.
+.chips {
+    margin-block: var(--space-4) var(--space-5);
 }
 
 // --- Meta row (stats left, "Try in" right) ---------------------------------
